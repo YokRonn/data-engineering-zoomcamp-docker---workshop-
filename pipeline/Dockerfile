@@ -1,20 +1,18 @@
-ARG UV_SOURCE_IMAGE=uv-image:latest
+FROM python:3.13-slim
 
-# Stage that contains `uv` (replace UV_SOURCE_IMAGE with your image name)
-FROM ${UV_SOURCE_IMAGE} AS uv-stage
+WORKDIR /app
 
-# Main runtime image
-FROM python:3.13.12-slim
+# Install uv
+RUN pip install uv
 
-# Copy `uv` from the uv-stage into the runtime image. Update source path if different.
-COPY --from=uv-stage /usr/local/bin/uv /usr/local/bin/uv
-
-RUN pip install pandas pyarrow
-
-WORKDIR /code
+# Copy project files from host to container
+COPY pyproject.toml .
+COPY uv.lock .
+COPY main.py .
 COPY pipeline.py .
 
-# Run the pipeline script automatically when the container starts
-ENTRYPOINT ["python", "pipeline.py"]
+# Install dependencies using uv
+RUN uv sync
 
-ENTRYPOINT ["python", "pipeline.py"]
+# Run the pipeline
+ENTRYPOINT ["uv", "run", "python", "pipeline.py"]
