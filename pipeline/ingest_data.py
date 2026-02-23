@@ -47,7 +47,8 @@ def run(user, password, host, port, db, year, month, target_table, chunksize):
     url = f"{prefix}yellow_tripdata_{year}-{month:02}.csv.gz"
 
     # Create database engine
-    engine = create_engine(f'postgresql+psycopg://{user}:{password}@{host}:{port}/{db}')
+    engine = create_engine(f'postgresql+psycopg2://{user}:{password}@{host}:{port}/{db}')
+
 
     # Read CSV in chunks
     df_iter = pd.read_csv(
